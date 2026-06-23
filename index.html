@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoleMate — Finde deinen perfekten Schuh</title>
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg:        #ffffff;
+      --color-surface:   #f7f7f5;
+      --color-border:    #e8e4de;
+      --color-text:      #1a1a1a;
+      --color-muted:     #6b6560;
+      --color-accent:    #d45f2e;
+      --color-accent-dk: #b84e23;
+      --color-white:     #ffffff;
+      --radius:          12px;
+      --shadow-sm:       0 2px 8px rgba(0,0,0,.06);
+      --shadow-md:       0 6px 24px rgba(0,0,0,.10);
+      --font-sans:       'Segoe UI', system-ui, -apple-system, sans-serif;
+      --transition:      0.2s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+    }
+
+    img { display: block; max-width: 100%; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Utility ────────────────────────────────────────────────── */
+    .container {
+      max-width: 1120px;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: .75rem 1.75rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--color-accent);
+      color: var(--color-white);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-accent-dk);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--color-accent);
+      color: var(--color-white);
+    }
+
+    .section-label {
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: .5rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      color: var(--color-muted);
+      max-width: 520px;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────── */
+    .navbar {
+      position: relative;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .navbar-logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .navbar-logo span {
+      color: var(--color-accent);
+    }
+
+    .navbar-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .navbar-links a {
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      transition: color var(--transition);
+    }
+
+    .navbar-links a:hover {
+      color: var(--color-text);
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cart-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.3rem;
+      color: var(--color-text);
+      position: relative;
+    }
+
+    /* ── Hero ───────────────────────────────────────────────────── */
+    .hero {
+      background: var(--color-surface);
+      padding: 6rem 0 5rem;
+      overflow: hidden;
+    }
+
+    .hero .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #ffeee7;
+      color: var(--color-accent);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .35rem .9rem;
+      border-radius: 50px;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--color-accent);
+    }
+
+    .hero-desc {
+      color: var(--color-muted);
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+      max-width: 420px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-image {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #ffe4d4 0%, #ffd0b5 50%, #ffba8a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9rem;
+    }
+
+    /* ── Products ───────────────────────────────────────────────── */
+    .products {
+      padding: 5rem 0;
+    }
+
+    .products-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 3rem;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .product-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .product-image {
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+
+    .product-image.img-1 { background: linear-gradient(135deg, #e8f4f8, #c9e8f0); }
+    .product-image.img-2 { background: linear-gradient(135deg, #f0ede8, #e2d8cc); }
+    .product-image.img-3 { background: linear-gradient(135deg, #eef0e8, #d8e0c9); }
+
+    .product-body {
+      padding: 1.2rem;
+    }
+
+    .product-category {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: .3rem;
+    }
+
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .4rem;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+    }
+
+    .product-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--color-accent);
+    }
+
+    .add-to-cart {
+      padding: .5rem 1.1rem;
+      font-size: .85rem;
+      border-radius: 50px;
+      background: var(--color-accent);
+      color: var(--color-white);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .add-to-cart:hover {
+      background: var(--color-accent-dk);
+    }
+
+    /* ── Features ───────────────────────────────────────────────── */
+    .features {
+      background: var(--color-surface);
+      padding: 5rem 0;
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .features-header .section-sub {
+      margin-inline: auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .feature-desc {
+      font-size: .9rem;
+      color: var(--color-muted);
+    }
+
+    /* ── Testimonials ───────────────────────────────────────────── */
+    .testimonials {
+      padding: 5rem 0;
+    }
+
+    .testimonials-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .testimonial-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+    }
+
+    .testimonial-stars {
+      color: #f59e0b;
+      font-size: 1rem;
+      margin-bottom: .8rem;
+    }
+
+    .testimonial-text {
+      font-size: .95rem;
+      color: var(--color-muted);
+      margin-bottom: 1.2rem;
+      line-height: 1.7;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+    }
+
+    .testimonial-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dk));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .testimonial-name {
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .testimonial-role {
+      font-size: .8rem;
+      color: var(--color-muted);
+    }
+
+    /* ── Newsletter ─────────────────────────────────────────────── */
+    .newsletter {
+      background: var(--color-text);
+      color: var(--color-white);
+      padding: 5rem 0;
+      text-align: center;
+    }
+
+    .newsletter .section-label {
+      color: var(--color-accent);
+    }
+
+    .newsletter .section-title {
+      color: var(--color-white);
+    }
+
+    .newsletter-desc {
+      color: rgba(255,255,255,.65);
+      margin-bottom: 2rem;
+      margin-inline: auto;
+      max-width: 460px;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: .75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .newsletter-input {
+      flex: 1;
+      max-width: 320px;
+      padding: .75rem 1.25rem;
+      border-radius: 50px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.1);
+      color: var(--color-white);
+      font-size: .95rem;
+      outline: none;
+    }
+
+    .newsletter-input::placeholder { color: rgba(255,255,255,.45); }
+    .newsletter-input:focus { border-color: var(--color-accent); }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    .footer {
+      background: #111;
+      color: rgba(255,255,255,.55);
+      padding: 3rem 0 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--color-white);
+      margin-bottom: .8rem;
+    }
+
+    .footer-logo span {
+      color: var(--color-accent);
+    }
+
+    .footer-about {
+      font-size: .88rem;
+      line-height: 1.7;
+      max-width: 240px;
+    }
+
+    .footer-heading {
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--color-white);
+      margin-bottom: 1rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .footer-links a {
+      font-size: .88rem;
+      transition: color var(--transition);
+    }
+
+    .footer-links a:hover { color: var(--color-white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.1);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .footer-social a {
+      font-size: 1.15rem;
+      transition: color var(--transition);
+    }
+
+    .footer-social a:hover { color: var(--color-white); }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero .container { grid-template-columns: 1fr; }
+      .hero-image { max-width: 320px; margin-inline: auto; }
+      .products-grid,
+      .features-grid,
+      .testimonials-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .navbar-links { display: none; }
+      .products-grid,
+      .features-grid,
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .products-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navbar ─────────────────────────────────────────────────── -->
+  <header class="navbar" id="top">
+    <div class="container">
+      <a href="#top" class="navbar-logo">Sole<span>Mate</span></a>
+      <nav>
+        <ul class="navbar-links">
+          <li><a href="#top">Startseite</a></li>
+          <li><a href="#products">Shop</a></li>
+          <li><a href="#features">Über uns</a></li>
+          <li><a href="#newsletter">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="navbar-actions">
+        <button class="cart-btn" title="Warenkorb">🛒</button>
+        <a href="#products" class="btn btn-primary" style="font-size:.85rem;padding:.55rem 1.2rem;">Jetzt shoppen</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Hero ───────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-badge">🔥 Neue Sommerkollektion</span>
+        <h1 class="hero-title">
+          Tritt ein in<br>dein <em>bestes</em> Ich
+        </h1>
+        <p class="hero-desc">
+          Premium-Schuhe für Komfort, Stil und Performance.
+          Von Stadtstraßen bis Bergpfaden — SoleMate hat dich dabei.
+        </p>
+        <div class="hero-cta">
+          <a href="#products" class="btn btn-primary">Kollektion entdecken</a>
+          <a href="#features" class="btn btn-outline">Unsere Geschichte</a>
+        </div>
+      </div>
+      <div class="hero-image" role="img" aria-label="Stilvolles Sneaker Hero-Bild">
+        👟
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Products ───────────────────────────────────────────────── -->
+  <section class="products" id="products">
+    <div class="container">
+      <div class="products-header">
+        <div>
+          <p class="section-label">Unsere Kollektion</p>
+          <h2 class="section-title">Ausgewählte Produkte</h2>
+        </div>
+        <a href="#products" class="btn btn-outline">Alle anzeigen</a>
+      </div>
+
+      <div class="products-grid">
+
+        <article class="product-card">
+          <div class="product-image img-1" role="img" aria-label="Running Pro Sneaker">
+            👟
+          </div>
+          <div class="product-body">
+            <p class="product-category">Laufen</p>
+            <h3 class="product-name">Running Pro X</h3>
+            <p style="font-size:.88rem;color:var(--color-muted)">
+              Leichtes Mesh-Obermaterial mit reaktionsfreudiger Schaumpolsterung. Gemacht für Geschwindigkeit.
+            </p>
+            <div class="product-footer">
+              <span class="product-price">€129</span>
+              <button class="add-to-cart">In den Warenkorb</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image img-2" role="img" aria-label="Urban Classic Sneaker">
+            👞
+          </div>
+          <div class="product-body">
+            <p class="product-category">Lifestyle</p>
+            <h3 class="product-name">Urban Classic</h3>
+            <p style="font-size:.88rem;color:var(--color-muted)">
+              Zeitlose Ledersilhouette mit Memory-Foam-Einlegesohle. Komfort den ganzen Tag.
+            </p>
+            <div class="product-footer">
+              <span class="product-price">€149</span>
+              <button class="add-to-cart">In den Warenkorb</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image img-3" role="img" aria-label="Trail Blazer Wanderschuh">
+            🥾
+          </div>
+          <div class="product-body">
+            <p class="product-category">Outdoor</p>
+            <h3 class="product-name">Trail Blazer</h3>
+            <p style="font-size:.88rem;color:var(--color-muted)">
+              Wasserdichtes Gore-Tex-Obermaterial, aggressives Außensohlenprofil. Bezwinge jeden Weg.
+            </p>
+            <div class="product-footer">
+              <span class="product-price">€179</span>
+              <button class="add-to-cart">In den Warenkorb</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Features ───────────────────────────────────────────────── -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features-header">
+        <p class="section-label">Warum SoleMate</p>
+        <h2 class="section-title">Anders gemacht</h2>
+        <p class="section-sub">
+          Wir verkaufen nicht einfach Schuhe — wir sind besessen von jedem Stich, jeder Sohle
+          und jedem Schritt, den du darin machst.
+        </p>
+      </div>
+      <div class="features-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3 class="feature-title">Premium-Qualität</h3>
+          <p class="feature-desc">
+            Ethisch beschaffte Materialien, strenge Qualitätskontrolle und 2 Jahre Garantie
+            auf jedes Paar.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🚚</div>
+          <h3 class="feature-title">Kostenloser Versand</h3>
+          <p class="feature-desc">
+            Gratis Lieferung ab €75 Bestellwert. Versand noch am selben Tag bei Bestellung
+            bis 14 Uhr.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3 class="feature-title">Einfache Rückgabe</h3>
+          <p class="feature-desc">
+            30 Tage problemlose Rückgabe. Wenn sie nicht perfekt passen, kümmern wir uns darum —
+            keine Fragen gestellt.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Testimonials ───────────────────────────────────────────── -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="testimonials-header">
+        <p class="section-label">Kundenstimmen</p>
+        <h2 class="section-title">Was unsere Community sagt</h2>
+      </div>
+      <div class="testimonials-grid">
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            „Ich trug meinen Running Pro X bei einem Halbmarathon und meine Füße fühlten sich großartig an.
+            Jeden Cent wert — das sind die besten Laufschuhe, die ich je hatte."
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">👤</div>
+            <div>
+              <p class="testimonial-name">Mia K.</p>
+              <p class="testimonial-role">Hobbyläuferin, Berlin</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            „Der Urban Classic passt zu allem. Ich trage ihn zu Vorstandssitzungen
+            und zum Wochenendbrunch. Unglaublicher Komfort, atemberaubendes Design."
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">👤</div>
+            <div>
+              <p class="testimonial-name">James T.</p>
+              <p class="testimonial-role">Designer, Amsterdam</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            „Trail Blazers hielten meine Füße bei einer 3-tägigen Wanderung in den Ardennen trocken.
+            Unglaublicher Grip, null Blasen. SoleMate hat einen Kunden fürs Leben."
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">👤</div>
+            <div>
+              <p class="testimonial-name">Sophie R.</p>
+              <p class="testimonial-role">Wanderin &amp; Outdoor-Enthusiastin</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Newsletter ─────────────────────────────────────────────── -->
+  <section class="newsletter" id="newsletter">
+    <div class="container">
+      <p class="section-label">Bleib auf dem Laufenden</p>
+      <h2 class="section-title">Frühzeitiger Zugang zu neuen Drops</h2>
+      <p class="newsletter-desc">
+        Neue Kollektionen, exklusive Angebote und Style-Tipps — direkt in dein Postfach.
+        Kein Spam, jederzeit abbestellbar.
+      </p>
+      <form class="newsletter-form" onsubmit="handleNewsletter(event)">
+        <input
+          class="newsletter-input"
+          type="email"
+          placeholder="deine@email.com"
+          required
+          aria-label="E-Mail-Adresse für den Newsletter"
+        />
+        <button type="submit" class="btn btn-primary">Abonnieren</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">Sole<span>Mate</span></div>
+          <p class="footer-about">
+            Premium-Schuhe für jeden Schritt deiner Reise. In Europa entworfen,
+            weltweit getragen.
+          </p>
+        </div>
+        <div>
+          <p class="footer-heading">Shop</p>
+          <ul class="footer-links">
+            <li><a href="#">Laufen</a></li>
+            <li><a href="#">Lifestyle</a></li>
+            <li><a href="#">Outdoor</a></li>
+            <li><a href="#">Neuheiten</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Service</p>
+          <ul class="footer-links">
+            <li><a href="#">Größenratgeber</a></li>
+            <li><a href="#">Rückgabe</a></li>
+            <li><a href="#">Bestellung verfolgen</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Unternehmen</p>
+          <ul class="footer-links">
+            <li><a href="#">Über uns</a></li>
+            <li><a href="#">Nachhaltigkeit</a></li>
+            <li><a href="#">Karriere</a></li>
+            <li><a href="#">Presse</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SoleMate B.V. Alle Rechte vorbehalten.</span>
+        <div class="footer-social">
+          <a href="#" title="Instagram">📸</a>
+          <a href="#" title="TikTok">🎵</a>
+          <a href="#" title="LinkedIn">💼</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function handleNewsletter(e) {
+      e.preventDefault();
+      const input = e.target.querySelector('input[type="email"]');
+      alert(`Danke! ${input.value} wurde zu unserer Liste hinzugefügt. 🎉`);
+      input.value = '';
+    }
+  </script>
+
+</body>
+</html>
