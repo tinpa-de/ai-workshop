@@ -24,6 +24,19 @@
       --transition:      0.2s ease;
     }
 
+    :root[data-theme="dark"] {
+      --color-bg:        #141211;
+      --color-surface:   #211d1a;
+      --color-border:    #39312c;
+      --color-text:      #f4eee8;
+      --color-muted:     #b9aea5;
+      --color-accent:    #ff8a52;
+      --color-accent-dk: #e66f38;
+      --color-white:     #ffffff;
+      --shadow-sm:       0 2px 8px rgba(0,0,0,.26);
+      --shadow-md:       0 6px 24px rgba(0,0,0,.34);
+    }
+
     html { scroll-behavior: smooth; }
 
     body {
@@ -31,6 +44,8 @@
       background: var(--color-bg);
       color: var(--color-text);
       line-height: 1.6;
+      padding-top: 64px;
+      transition: background var(--transition), color var(--transition);
     }
 
     img { display: block; max-width: 100%; }
@@ -98,13 +113,19 @@
 
     /* ── Navbar ─────────────────────────────────────────────────── */
     .navbar {
-      position: relative;
+      position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 100;
       background: var(--color-bg);
       border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+      transition: box-shadow var(--transition);
+    }
+
+    .navbar.is-scrolled {
+      box-shadow: var(--shadow-sm);
     }
 
     .navbar .container {
@@ -154,6 +175,27 @@
       font-size: 1.3rem;
       color: var(--color-text);
       position: relative;
+    }
+
+    .theme-toggle {
+      width: 2.35rem;
+      height: 2.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      color: var(--color-text);
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--color-accent);
+      transform: translateY(-1px);
     }
 
     /* ── Hero ───────────────────────────────────────────────────── */
@@ -218,6 +260,14 @@
       font-size: 9rem;
     }
 
+    :root[data-theme="dark"] .hero-badge {
+      background: rgba(255,138,82,.14);
+    }
+
+    :root[data-theme="dark"] .hero-image {
+      background: linear-gradient(135deg, #3a2620 0%, #533329 50%, #74412f 100%);
+    }
+
     /* ── Products ───────────────────────────────────────────────── */
     .products {
       padding: 5rem 0;
@@ -254,6 +304,10 @@
     .product-image.img-1 { background: linear-gradient(135deg, #e8f4f8, #c9e8f0); }
     .product-image.img-2 { background: linear-gradient(135deg, #f0ede8, #e2d8cc); }
     .product-image.img-3 { background: linear-gradient(135deg, #eef0e8, #d8e0c9); }
+
+    :root[data-theme="dark"] .product-image.img-1 { background: linear-gradient(135deg, #26363b, #1d4a54); }
+    :root[data-theme="dark"] .product-image.img-2 { background: linear-gradient(135deg, #3b332d, #564334); }
+    :root[data-theme="dark"] .product-image.img-3 { background: linear-gradient(135deg, #303728, #475437); }
 
     .product-body {
       padding: 1.2rem;
@@ -417,6 +471,10 @@
       color: var(--color-white);
       padding: 5rem 0;
       text-align: center;
+    }
+
+    :root[data-theme="dark"] .newsletter {
+      background: var(--color-surface);
     }
 
     .newsletter .section-label {
@@ -840,12 +898,58 @@
   </footer>
 
   <script>
+    const THEME_STORAGE_KEY = 'solemate-theme';
+    const root = document.documentElement;
+
+    function setTheme(theme) {
+      const isDark = theme === 'dark';
+      root.dataset.theme = isDark ? 'dark' : 'light';
+      localStorage.setItem(THEME_STORAGE_KEY, root.dataset.theme);
+
+      const toggle = document.querySelector('.theme-toggle');
+      if (toggle) {
+        toggle.textContent = isDark ? '☀️' : '🌙';
+        toggle.setAttribute('aria-label', isDark ? 'Hellen Modus aktivieren' : 'Dunklen Modus aktivieren');
+        toggle.setAttribute('title', isDark ? 'Hellen Modus aktivieren' : 'Dunklen Modus aktivieren');
+      }
+    }
+
+    function initThemeToggle() {
+      const cartButton = document.querySelector('.cart-btn');
+      if (!cartButton) return;
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'theme-toggle';
+      toggle.addEventListener('click', () => {
+        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      cartButton.insertAdjacentElement('afterend', toggle);
+      setTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light');
+    }
+
+    function initNavbarShadow() {
+      const navbar = document.querySelector('.navbar');
+      if (!navbar) return;
+
+      const updateShadow = () => {
+        navbar.classList.toggle('is-scrolled', window.scrollY > 10);
+      };
+
+      updateShadow();
+      window.addEventListener('scroll', updateShadow, { passive: true });
+    }
+
     function handleNewsletter(e) {
       e.preventDefault();
       const input = e.target.querySelector('input[type="email"]');
       alert(`Danke! ${input.value} wurde zu unserer Liste hinzugefügt. 🎉`);
       input.value = '';
     }
+
+    initThemeToggle();
+    initNavbarShadow();
   </script>
 
 </body>
