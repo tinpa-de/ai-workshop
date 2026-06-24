@@ -156,6 +156,30 @@
       position: relative;
     }
 
+    /* ── Dark mode ──────────────────────────────────────────────── */
+    [data-theme="dark"] {
+      --color-bg:      #0f0f0f;
+      --color-surface: #1a1a1a;
+      --color-border:  #2e2e2e;
+      --color-text:    #f0ede8;
+      --color-muted:   #9e9891;
+    }
+
+    .theme-toggle-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.3rem;
+      color: var(--color-text);
+      line-height: 1;
+      padding: 0;
+      transition: transform var(--transition);
+    }
+
+    .theme-toggle-btn:hover {
+      transform: rotate(20deg) scale(1.15);
+    }
+
     /* ── Hero ───────────────────────────────────────────────────── */
     .hero {
       background: var(--color-surface);
@@ -568,6 +592,7 @@
         </ul>
       </nav>
       <div class="navbar-actions">
+        <button class="theme-toggle-btn" id="themeToggle" title="Farbschema wechseln" aria-label="Farbschema wechseln">🌙</button>
         <button class="cart-btn" title="Warenkorb">🛒</button>
         <a href="#products" class="btn btn-primary" style="font-size:.85rem;padding:.55rem 1.2rem;">Jetzt shoppen</a>
       </div>
@@ -840,6 +865,30 @@
   </footer>
 
   <script>
+    // ── Dark mode toggle ────────────────────────────────────────
+    (function () {
+      const btn = document.getElementById('themeToggle');
+      const root = document.documentElement;
+
+      function applyTheme(dark) {
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        btn.textContent = dark ? '☀️' : '🌙';
+        btn.title = dark ? 'Helles Design' : 'Dunkles Design';
+      }
+
+      const stored = localStorage.getItem('solemate-theme');
+      const prefersDark = stored
+        ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+
+      btn.addEventListener('click', function () {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        applyTheme(!isDark);
+        localStorage.setItem('solemate-theme', !isDark ? 'dark' : 'light');
+      });
+    })();
+
     function handleNewsletter(e) {
       e.preventDefault();
       const input = e.target.querySelector('input[type="email"]');
